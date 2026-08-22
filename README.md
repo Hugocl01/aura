@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aura
 
-## Getting Started
+Aplicación del tiempo que localiza al usuario con precisión sin comprometer su privacidad, con una estética minimalista y un fondo que reacciona en vivo a la condición meteorológica y la hora del día.
 
-First, run the development server:
+<!--
+  Insignia de CI pendiente: una vez subido a GitHub, sustituye <usuario>/<repo> y descomenta:
+
+  ![CI](https://github.com/<usuario>/<repo>/actions/workflows/ci.yml/badge.svg)
+-->
+
+<!--
+  Capturas pendientes: coloca aquí 2-3 PNG/JPG en docs/screenshots/
+  (p. ej. desktop-light.png, desktop-dark.png, mobile.png) y descomenta:
+
+  ![Vista de escritorio](docs/screenshots/desktop-light.png)
+  ![Vista de escritorio en oscuro](docs/screenshots/desktop-dark.png)
+  ![Vista móvil](docs/screenshots/mobile.png)
+-->
+
+## Características
+
+- **Ubicación precisa y privada**: Geolocation API nativa del navegador (con permiso explícito), sin trackers ni cuentas.
+- **Datos completos**: temperatura, sensación térmica, humedad, viento (velocidad, dirección, ráfagas, escala Beaufort), presión, nubosidad, índice UV, calidad del aire (AQI + PM2.5), visibilidad, precipitación, amanecer/atardecer, fase lunar y comparación con el mismo momento de ayer.
+- **Pronóstico**: próximas 12 horas, tendencia de temperatura y 7 días.
+- **Consejo del día**: sugerencia generada según las condiciones (paraguas, protección solar, abrigo…).
+- **Fondo reactivo**: gradiente por condición/hora del día, con lluvia, nieve, niebla o tormenta animadas en CSS puro.
+- **Unidades**: toggle °C/°F y km/h · mph, persistente.
+- **Ciudades recientes**: guardadas localmente, sin servidor.
+- **PWA**: instalable, con caché offline de la última consulta y aviso de "sin conexión".
+- **Accesible**: navegación por teclado en el buscador, roles ARIA, anuncios en vivo para lectores de pantalla.
+- **Responsive**: de móvil a escritorio, con un layout de dos columnas en pantallas grandes.
+
+## Stack
+
+- [Next.js](https://nextjs.org) (App Router) + TypeScript + Tailwind CSS
+- [SWR](https://swr.vercel.app) para el fetching de datos
+- [Open-Meteo](https://open-meteo.com) — clima, calidad del aire y búsqueda de ciudades, gratis y sin API key
+- [BigDataCloud](https://www.bigdatacloud.com) — geocodificación inversa (coordenadas → nombre de lugar), gratis y sin API key
+- [Vitest](https://vitest.dev) para los tests unitarios, con CI en GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
+
+No hay backend propio: todas las llamadas se hacen directamente desde el navegador.
+
+## Desarrollo
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando         | Qué hace                          |
+| --------------- | ---------------------------------- |
+| `npm run dev`   | Servidor de desarrollo             |
+| `npm run build` | Build de producción                |
+| `npm run start` | Sirve el build de producción       |
+| `npm run lint`  | ESLint                             |
+| `npm test`      | Tests unitarios (Vitest)           |
 
-## Learn More
+## Despliegue
 
-To learn more about Next.js, take a look at the following resources:
+Antes de publicar, configura la variable de entorno `NEXT_PUBLIC_SITE_URL` con el dominio real (afecta a `sitemap.xml`, `robots.txt` y las tarjetas Open Graph). Ver [`src/lib/site.ts`](src/lib/site.ts).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Estructura
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+  app/            rutas, metadatos, manifest, iconos generados, páginas legales
+  components/     UI (secciones de la app, iconos SVG propios)
+  hooks/          geolocalización, estado de conexión
+  lib/            fetch de datos, formateo, fase lunar, unidades, ciudades recientes, consejos
+```
 
-## Deploy on Vercel
+## Licencia
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[MIT](LICENSE) © Hugo Cayón Laso
