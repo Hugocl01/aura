@@ -248,82 +248,90 @@ export default function WeatherApp() {
         }`}
       >
         <header className="flex flex-col gap-3 lg:col-span-2">
-          <div className="flex items-center gap-3">
+          {/* En móvil: buscador en una fila y los controles debajo, alineados a
+              la derecha. A partir de `sm`: todo en una sola fila. */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <SearchBar onSelect={handleSelectPlace} isDark={variant.isDark} locale={locale} />
-            <div
-              className={`flex shrink-0 items-center rounded-full border p-0.5 font-mono text-xs ${
-                variant.isDark ? "border-white/20" : "border-black/10"
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => handleSetLocale("es")}
-                aria-pressed={locale === "es"}
-                className={`rounded-full px-2.5 py-1.5 uppercase transition-colors ${
-                  locale === "es" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
+
+            <div className="flex items-center gap-2 self-end sm:gap-3 sm:self-auto">
+              <div
+                className={`flex shrink-0 items-center rounded-full border p-0.5 font-mono text-xs ${
+                  variant.isDark ? "border-white/20" : "border-black/10"
                 }`}
               >
-                Es
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetLocale("en")}
-                aria-pressed={locale === "en"}
-                className={`rounded-full px-2.5 py-1.5 uppercase transition-colors ${
-                  locale === "en" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
+                <button
+                  type="button"
+                  onClick={() => handleSetLocale("es")}
+                  aria-pressed={locale === "es"}
+                  className={`rounded-full px-2.5 py-1.5 uppercase transition-colors ${
+                    locale === "es" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
+                  }`}
+                >
+                  Es
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSetLocale("en")}
+                  aria-pressed={locale === "en"}
+                  className={`rounded-full px-2.5 py-1.5 uppercase transition-colors ${
+                    locale === "en" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
+                  }`}
+                >
+                  En
+                </button>
+              </div>
+
+              <div
+                className={`flex shrink-0 items-center rounded-full border p-0.5 font-mono text-xs ${
+                  variant.isDark ? "border-white/20" : "border-black/10"
                 }`}
               >
-                En
-              </button>
-            </div>
-            <div
-              className={`flex shrink-0 items-center rounded-full border p-0.5 font-mono text-xs ${
-                variant.isDark ? "border-white/20" : "border-black/10"
-              }`}
-            >
+                <button
+                  type="button"
+                  onClick={() => handleSetUnits("metric")}
+                  aria-pressed={units === "metric"}
+                  className={`rounded-full px-2.5 py-1.5 transition-colors ${
+                    units === "metric" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
+                  }`}
+                >
+                  °C
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSetUnits("imperial")}
+                  aria-pressed={units === "imperial"}
+                  className={`rounded-full px-2.5 py-1.5 transition-colors ${
+                    units === "imperial" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
+                  }`}
+                >
+                  °F
+                </button>
+              </div>
+
+              {weather && (
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  aria-label={t(locale, "share.button")}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                    variant.isDark ? "border-white/20 hover:bg-white/10" : "border-black/10 hover:bg-black/5"
+                  }`}
+                >
+                  {shareCopied ? <CheckIcon className="h-4 w-4" /> : <ShareIcon className="h-4 w-4" />}
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={() => handleSetUnits("metric")}
-                aria-pressed={units === "metric"}
-                className={`rounded-full px-2.5 py-1.5 transition-colors ${
-                  units === "metric" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
-                }`}
-              >
-                °C
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetUnits("imperial")}
-                aria-pressed={units === "imperial"}
-                className={`rounded-full px-2.5 py-1.5 transition-colors ${
-                  units === "imperial" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
-                }`}
-              >
-                °F
-              </button>
-            </div>
-            {weather && (
-              <button
-                type="button"
-                onClick={handleShare}
-                aria-label={t(locale, "share.button")}
+                onClick={handleUseMyLocation}
+                aria-label={t(locale, "location.useMyLocation")}
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
                   variant.isDark ? "border-white/20 hover:bg-white/10" : "border-black/10 hover:bg-black/5"
                 }`}
               >
-                {shareCopied ? <CheckIcon className="h-4 w-4" /> : <ShareIcon className="h-4 w-4" />}
+                <LocateIcon className="h-4 w-4" />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={handleUseMyLocation}
-              aria-label={t(locale, "location.useMyLocation")}
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                variant.isDark ? "border-white/20 hover:bg-white/10" : "border-black/10 hover:bg-black/5"
-              }`}
-            >
-              <LocateIcon className="h-4 w-4" />
-            </button>
+            </div>
           </div>
 
           {recentPlaces.length > 0 && (
@@ -383,7 +391,9 @@ export default function WeatherApp() {
                 aria-live="polite"
                 className="animate-fade-up flex flex-col items-center gap-2 text-center lg:items-start lg:text-left"
               >
-                <p className="font-mono text-sm uppercase tracking-[0.3em] opacity-70">{place?.label}</p>
+                <p className="max-w-full wrap-break-word font-mono text-xs uppercase tracking-[0.2em] opacity-70 sm:text-sm sm:tracking-[0.3em]">
+                  {place?.label}
+                </p>
                 <WeatherIcon
                   code={weather.current.weatherCode}
                   isDay={weather.current.isDay}

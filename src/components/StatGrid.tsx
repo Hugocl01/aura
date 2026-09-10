@@ -33,7 +33,9 @@ type Props = {
 export default function StatGrid({ current, today, isDark, units, locale, airQuality }: Props) {
   const pollen = airQuality?.pollen ?? null;
   const windLabel = windUnitLabel(units);
-  const cardClass = `flex flex-col justify-between gap-3 rounded-2xl border p-4 backdrop-blur-md ${
+  // Contenido alineado arriba: el valor va justo bajo su etiqueta en todas las
+  // tarjetas, tengan o no líneas secundarias (como la de viento).
+  const cardClass = `flex flex-col gap-3 rounded-2xl border p-4 backdrop-blur-md ${
     isDark ? "border-white/10 bg-white/5" : "border-black/5 bg-white/40"
   }`;
   const labelClass = "flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] opacity-50";
