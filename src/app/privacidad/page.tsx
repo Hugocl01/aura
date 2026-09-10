@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
-import { CONTACT_EMAIL } from "@/lib/site";
+import { GITHUB_URL, LINKEDIN_URL, PORTFOLIO_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacidad · Aura",
@@ -34,24 +34,31 @@ export default function PrivacidadPage() {
         <li>La hora de tu última consulta, para indicarte cuánto hace que se actualizó cuando estás sin conexión.</li>
       </ul>
       <p>
-        Además, para poder funcionar sin conexión, el Service Worker guarda en la caché de tu navegador la última
-        respuesta del tiempo (cuya dirección incluye tus coordenadas). Todo ello permanece en tu dispositivo; puedes
-        borrarlo en cualquier momento limpiando los datos del sitio.
+        Además, para poder funcionar sin conexión, el Service Worker guarda en la caché de tu navegador las últimas
+        respuestas de Open-Meteo (cuya dirección incluye tus coordenadas). Todo ello permanece en tu dispositivo;
+        puedes borrarlo en cualquier momento limpiando los datos del sitio.
       </p>
 
       <h2>Terceros</h2>
+      <p>Todas las consultas salen directamente de tu navegador, sin pasar por un servidor nuestro:</p>
+      <ul className="list-inside list-disc">
+        <li>
+          <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer">
+            Open-Meteo
+          </a>
+          : el tiempo y la calidad del aire (recibe tus coordenadas), el polen (coordenadas; los datos proceden del
+          servicio Copernicus CAMS a través de Open-Meteo) y la búsqueda de ciudades (recibe el texto que escribes,
+          no tu ubicación).
+        </li>
+        <li>
+          <a href="https://www.bigdatacloud.com" target="_blank" rel="noopener noreferrer">
+            BigDataCloud
+          </a>
+          : traduce tus coordenadas al nombre del lugar, solo si usas la geolocalización.
+        </li>
+      </ul>
       <p>
-        Las consultas del tiempo, de calidad del aire y polen, y de búsqueda de ciudades se envían directamente a{" "}
-        <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer">
-          Open-Meteo
-        </a>{" "}
-        desde tu navegador; los datos de polen proceden del servicio Copernicus (CAMS) a través de Open-Meteo. Si
-        usas la geolocalización, tus coordenadas se envían también directamente a{" "}
-        <a href="https://www.bigdatacloud.com" target="_blank" rel="noopener noreferrer">
-          BigDataCloud
-        </a>{" "}
-        para obtener el nombre del lugar. Cada servicio opera bajo su propia política de privacidad; no compartimos
-        con ellos ningún otro dato tuyo.
+        Cada servicio opera bajo su propia política de privacidad; no compartimos con ellos ningún otro dato tuyo.
       </p>
 
       <h2>Tus derechos</h2>
@@ -63,8 +70,19 @@ export default function PrivacidadPage() {
 
       <h2>Contacto</h2>
       <p>
-        Para cualquier duda sobre esta política, escribe a{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        Para cualquier duda sobre esta política puedes contactar con el titular a través de su{" "}
+        <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
+          portfolio
+        </a>
+        , de{" "}
+        <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+          LinkedIn
+        </a>{" "}
+        o de{" "}
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+        .
       </p>
     </LegalPage>
   );

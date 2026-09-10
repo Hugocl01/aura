@@ -1,3 +1,8 @@
+/**
+ * Marca del icono de la app (anillo + punto sobre gradiente), parametrizada por
+ * tamaño y radio de esquina. La reutilizan las rutas de iconos generados
+ * (`icon`, `apple-icon`, `icon-192`, `icon-512`) con `next/og`.
+ */
 export function AppIconMark({ size, radius }: { size: number; radius: number }) {
   const dot = Math.round(size * 0.42);
   const ring = Math.round(size * 0.66);

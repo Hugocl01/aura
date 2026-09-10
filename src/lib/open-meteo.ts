@@ -1,3 +1,11 @@
+/**
+ * Cliente de las APIs de Open-Meteo (pronóstico y geocodificación). Se llama
+ * directamente desde el navegador; no hay backend propio ni API key.
+ *
+ * Todos los valores se devuelven tal cual los da la API. Lo único que hace este
+ * módulo es seleccionar la ventana temporal relevante (la hora actual y las
+ * siguientes) dentro de los arrays que Open-Meteo devuelve para el día completo.
+ */
 import { temperatureUnitParam, windSpeedUnitParam, type UnitSystem } from "@/lib/units";
 import type { Locale } from "@/lib/i18n";
 
@@ -58,8 +66,11 @@ export type TrendPoint = { time: string; temperature: number };
 
 export type WeatherBundle = {
   current: CurrentWeather;
+  /** Próximas 12 horas desde la hora actual. */
   hourly: HourlyPoint[];
+  /** Próximos 7 días (el día de hoy incluido en la posición 0). */
   daily: DailyPoint[];
+  /** Ventana de -6 h a +12 h para la mini-gráfica de tendencia. */
   temperatureTrend: TrendPoint[];
 };
 
@@ -106,6 +117,14 @@ const DAILY_FIELDS = [
   "wind_direction_10m_dominant",
 ];
 
+/**
+ * Descarga el pronóstico completo para unas coordenadas y lo recorta a lo que
+ * muestra la app. Lanza `Error("errors.weatherFetch")` (una clave de i18n) si la
+ * petición falla.
+ *
+ * `past_days: 1` trae también el día de ayer: se usa para comparar con la misma
+ * hora de ayer y no se muestra en el pronóstico de 7 días.
+ */
 export async function fetchWeather(
   latitude: number,
   longitude: number,
@@ -128,6 +147,8 @@ export async function fetchWeather(
   if (!res.ok) throw new Error("errors.weatherFetch");
   const data = await res.json();
 
+  // `hourly` cubre desde ayer 00:00 hasta el final del pronóstico. Localizamos la
+  // hora actual dentro del array para poder recortar desde ahí.
   const currentHour = `${data.current.time.slice(0, 13)}:00`;
   const hourIndex = Math.max(data.hourly.time.indexOf(currentHour), 0);
 
@@ -144,8 +165,10 @@ export async function fetchWeather(
     windSpeed: data.current.wind_speed_10m,
     windDirection: data.current.wind_direction_10m,
     windGusts: data.current.wind_gusts_10m,
+    // El índice UV y la visibilidad solo vienen en el bloque horario, no en `current`.
     uvIndex: data.hourly.uv_index[hourIndex] ?? null,
     visibility: data.hourly.visibility[hourIndex] ?? null,
+    // 24 posiciones antes = la misma hora de ayer (null en las primeras horas del rango).
     yesterdayTemperature: hourIndex >= 24 ? data.hourly.temperature_2m[hourIndex - 24] : null,
   };
 
@@ -159,6 +182,7 @@ export async function fetchWeather(
       isDay: data.hourly.is_day[hourIndex + i] === 1,
     }));
 
+  // `daily[0]` es ayer (por `past_days`); lo saltamos para que el primer día sea hoy.
   const daily: DailyPoint[] = data.daily.time.slice(1).map((date: string, i: number) => {
     const idx = i + 1;
     return {
@@ -180,6 +204,7 @@ export async function fetchWeather(
     };
   });
 
+  // Tendencia: 6 h pasadas + la hora actual + 12 h siguientes.
   const trendStart = Math.max(hourIndex - 6, 0);
   const trendEnd = Math.min(hourIndex + 13, data.hourly.time.length);
   const temperatureTrend: TrendPoint[] = data.hourly.time
@@ -192,6 +217,11 @@ export async function fetchWeather(
   return { current, hourly, daily, temperatureTrend };
 }
 
+/**
+ * Busca ciudades por nombre con la API de geocodificación de Open-Meteo.
+ * Devuelve `[]` para menos de 2 caracteres. Acepta un `AbortSignal` para
+ * cancelar la petición anterior mientras se teclea.
+ */
 export async function searchPlaces(
   query: string,
   locale: Locale,

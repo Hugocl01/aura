@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Buscador de ciudades con autocompletado. Combobox accesible (navegable con
+ * flechas, Enter y Escape). Debounce de 300 ms y cancelación de la petición
+ * anterior con `AbortController` para evitar resultados obsoletos.
+ */
 import { useEffect, useRef, useState } from "react";
 import { searchPlaces, type GeoResult } from "@/lib/open-meteo";
 import { t, type Locale } from "@/lib/i18n";
@@ -55,6 +60,8 @@ export default function SearchBar({ onSelect, isDark, locale }: Props) {
     }
   }
 
+  // Busca 300 ms después de la última tecla; al cambiar `query` se aborta la
+  // búsqueda en curso y se cancela el temporizador pendiente.
   useEffect(() => {
     if (query.trim().length < 2) return;
     const controller = new AbortController();

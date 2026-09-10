@@ -1,5 +1,6 @@
 "use client";
 
+/** Página 404. Respeta el idioma guardado en `localStorage`. */
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { t, type Locale } from "@/lib/i18n";

@@ -1,3 +1,9 @@
+/**
+ * Cliente de la API de calidad del aire de Open-Meteo: AQI europeo, partículas
+ * (PM2.5, PM10), ozono y polen. Los datos de polen provienen del modelo
+ * Copernicus CAMS y solo están disponibles en Europa (fuera, esos campos llegan
+ * vacíos). Todos los valores se muestran tal cual; no clasificamos nada.
+ */
 import type { TranslationKey } from "@/lib/i18n";
 
 export type PollenType = "alder" | "birch" | "grass" | "mugwort" | "olive" | "ragweed";
@@ -42,6 +48,8 @@ export async function fetchAirQuality(latitude: number, longitude: number): Prom
   if (!res.ok) throw new Error("errors.airQualityFetch");
   const data = await res.json();
 
+  // De los 6 tipos de polen mostramos solo el de mayor concentración; `null` si
+  // no hay ninguno con valor (zona sin cobertura o sin polen en el aire).
   const pollen =
     POLLEN_FIELDS.map(({ type, field }) => ({ type, value: data.current[field] as number | null }))
       .filter((reading): reading is PollenReading => typeof reading.value === "number" && reading.value > 0)
@@ -56,6 +64,7 @@ export async function fetchAirQuality(latitude: number, longitude: number): Prom
   };
 }
 
+/** Clave de i18n con el nombre traducido de un tipo de polen (p. ej. "pollen.grass"). */
 export function pollenTypeKey(type: PollenType): TranslationKey {
   return `pollen.${type}` as TranslationKey;
 }

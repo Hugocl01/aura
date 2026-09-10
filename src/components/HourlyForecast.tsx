@@ -1,3 +1,8 @@
+/**
+ * Tira horizontal con las próximas 12 horas (hora, icono, temperatura y % de
+ * lluvia si es notable), con una `<Sparkline>` de temperatura encima alineada
+ * con las celdas. Scroll horizontal en móvil.
+ */
 import type { HourlyPoint } from "@/lib/open-meteo";
 import { formatHour, formatWeekday } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
@@ -9,9 +14,11 @@ type Props = {
   locale: Locale;
 };
 
-const CELL_STRIDE = 72; // min-w-16 + gap-2 (8px)
+/** Ancho de una celda + su separación: `min-w-16` (64px) + `gap-2` (8px). */
+const CELL_STRIDE = 72;
 const SPARK_HEIGHT = 30;
 
+/** Línea de temperatura dibujada sobre la tira, con la x de cada punto centrada en su celda. */
 function Sparkline({ hours }: { hours: HourlyPoint[] }) {
   if (hours.length < 2) return null;
 
@@ -19,10 +26,11 @@ function Sparkline({ hours }: { hours: HourlyPoint[] }) {
   const min = Math.min(...temps);
   const max = Math.max(...temps);
   const range = max - min || 1;
+  // Igual que el ancho natural de la fila de celdas (n celdas menos el último gap).
   const width = hours.length * CELL_STRIDE - (CELL_STRIDE - 64);
 
   const coords = temps.map((temp, i) => ({
-    x: i * CELL_STRIDE + 32,
+    x: i * CELL_STRIDE + 32, // 32 = mitad de una celda de 64px
     y: SPARK_HEIGHT - 4 - ((temp - min) / range) * (SPARK_HEIGHT - 8),
   }));
   const line = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");

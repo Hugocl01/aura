@@ -1,3 +1,8 @@
+/**
+ * Rejilla de tarjetas con el detalle actual (sensación, humedad, viento,
+ * presión, nubosidad, UV, visibilidad, precipitación del día, calidad del aire y
+ * polen). Cada valor es el que devuelve Open-Meteo; no se clasifica ni se estima.
+ */
 import type { CurrentWeather, DailyPoint } from "@/lib/open-meteo";
 import type { AirQuality } from "@/lib/air-quality";
 import { pollenTypeKey } from "@/lib/air-quality";

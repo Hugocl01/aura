@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Barras de probabilidad de lluvia por hora (`precipitation_probability` de
+ * Open-Meteo, 0-100 %) para las próximas 12 horas. Si ninguna hora tiene
+ * probabilidad, muestra un mensaje en vez de una gráfica vacía.
+ */
 import { useState } from "react";
 import type { HourlyPoint } from "@/lib/open-meteo";
 import { formatHour } from "@/lib/format";
@@ -11,6 +16,7 @@ type Props = {
   locale: Locale;
 };
 
+/** Alto de la zona de barras en px; cada barra ocupa `probability` % de esto. */
 const TRACK_HEIGHT = 76;
 
 export default function PrecipitationChart({ hours, isDark, locale }: Props) {

@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Mini-gráfica de la evolución de la temperatura (-6 h a +12 h). Al pasar el
+ * puntero o el dedo se marca el punto más cercano y se muestra su hora y su
+ * temperatura exactas. El coordenado del sistema SVG es fijo (`viewBox`) y el
+ * `<svg>` escala con `width: 100%`.
+ */
 import { useState } from "react";
 import type { TrendPoint } from "@/lib/open-meteo";
 import { formatClock, formatWeekday } from "@/lib/format";
@@ -7,6 +13,7 @@ import { t, type Locale } from "@/lib/i18n";
 
 type Props = {
   points: TrendPoint[];
+  /** Hora exacta del punto "ahora" (para el marcador fijo). */
   now: string;
   locale: Locale;
 };
@@ -25,6 +32,8 @@ export default function TemperatureTrend({ points, now, locale }: Props) {
   const range = max - min || 1;
   const stepX = WIDTH / (points.length - 1);
 
+  // Puntos repartidos a lo ancho; y invertida (SVG crece hacia abajo) con 4 px
+  // de margen arriba y abajo para que el trazo no se corte.
   const coords = points.map((p, i) => ({
     x: i * stepX,
     y: HEIGHT - ((p.temperature - min) / range) * (HEIGHT - 8) - 4,
@@ -38,6 +47,8 @@ export default function TemperatureTrend({ points, now, locale }: Props) {
 
   const active = activeIndex !== null ? { point: coords[activeIndex], data: points[activeIndex] } : null;
 
+  // Traduce la x del puntero (en píxeles de pantalla) al índice de punto más
+  // cercano. `touch-pan-y` deja el scroll vertical libre en móvil.
   function handlePointer(event: React.PointerEvent<SVGSVGElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
     const fraction = (event.clientX - rect.left) / rect.width;

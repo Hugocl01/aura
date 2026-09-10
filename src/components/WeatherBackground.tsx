@@ -1,3 +1,8 @@
+/**
+ * Capa de partículas animadas sobre el gradiente de fondo: lluvia, nieve,
+ * niebla o nubes a la deriva según la condición. Todo en CSS (keyframes en
+ * `globals.css`) y oculto con `motion-reduce`.
+ */
 import type { WeatherTheme } from "@/lib/weather-codes";
 
 type Props = {
@@ -7,6 +12,8 @@ type Props = {
 const RAIN_COUNT = 36;
 const SNOW_COUNT = 26;
 
+// Generador determinista: las posiciones deben ser idénticas en servidor y
+// cliente para no romper la hidratación (Math.random no valdría).
 function pseudoRandom(i: number, salt: number) {
   return ((i * 53 + salt * 17) % 997) / 997;
 }

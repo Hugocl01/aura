@@ -1,3 +1,8 @@
+/**
+ * Gradiente de fondo por condición meteorológica y momento (día/noche, según el
+ * flag `is_day` de la API). `isDark` indica si sobre ese fondo el texto debe ir
+ * en claro; algunas condiciones (lluvia, tormenta) son oscuras también de día.
+ */
 import type { WeatherTheme } from "@/lib/weather-codes";
 
 type ThemeVariant = {

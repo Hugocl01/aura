@@ -1,3 +1,9 @@
+/**
+ * Traducciones de la interfaz. `es` es la fuente de verdad: define el conjunto
+ * de claves. `en` se tipa como `Record<keyof typeof es, string>`, así que el
+ * compilador obliga a que tenga exactamente las mismas claves (ni una de más ni
+ * de menos). Añadir una cadena = añadir la clave en ambos objetos.
+ */
 export type Locale = "es" | "en";
 
 const es = {
@@ -148,10 +154,12 @@ export type TranslationKey = keyof typeof es;
 
 const translations: Record<Locale, Record<TranslationKey, string>> = { es, en };
 
+/** Traduce una clave al idioma dado. La clave se valida en tiempo de compilación. */
 export function t(locale: Locale, key: TranslationKey): string {
   return translations[locale][key];
 }
 
+/** BCP-47 correspondiente, para las APIs de `Intl` y `toLocale*`. */
 export function localeTag(locale: Locale): string {
   return locale === "en" ? "en-US" : "es-ES";
 }

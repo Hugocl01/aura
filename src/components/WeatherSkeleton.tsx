@@ -1,3 +1,4 @@
+/** Esqueleto de carga que reproduce el layout mientras llega el primer pronóstico. */
 export default function WeatherSkeleton() {
   return (
     <>

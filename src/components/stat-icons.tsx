@@ -1,3 +1,4 @@
+/** Iconos SVG de trazo para las tarjetas de "Detalles" y los botones de acción. */
 type IconProps = { className?: string };
 
 export function ThermometerIcon({ className }: IconProps) {

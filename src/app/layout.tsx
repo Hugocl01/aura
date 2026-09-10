@@ -1,3 +1,8 @@
+/**
+ * Layout raíz: fuentes (Geist), metadatos base y Open Graph, `theme-color`
+ * inicial y registro del Service Worker. `lang` se fija en "es" y luego
+ * `WeatherApp` lo sincroniza con el idioma elegido.
+ */
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";

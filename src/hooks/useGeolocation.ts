@@ -6,6 +6,10 @@ import type { TranslationKey } from "@/lib/i18n";
 type Coords = { latitude: number; longitude: number };
 type Status = "idle" | "loading" | "success" | "error" | "unsupported";
 
+/**
+ * Envuelve la Geolocation API del navegador. No pide permiso hasta que se llama
+ * a `locate()`. `error` es una clave de i18n lista para pasar a `t()`.
+ */
 export function useGeolocation() {
   const [coords, setCoords] = useState<Coords | null>(null);
   const [status, setStatus] = useState<Status>("idle");
@@ -32,6 +36,7 @@ export function useGeolocation() {
         setError(err.code === err.PERMISSION_DENIED ? "location.permissionDenied" : "location.unavailable");
         setStatus("error");
       },
+      // maximumAge: acepta una posición de hasta 5 min; para el tiempo sobra.
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 5 * 60 * 1000 },
     );
   }, []);

@@ -1,3 +1,8 @@
+/**
+ * Arco semicircular con la posición del sol y una cuenta atrás al próximo evento
+ * (orto o ocaso). La posición y la cuenta atrás son diferencias entre horas
+ * exactas de la API, no una estimación.
+ */
 import { formatClock, formatCountdown, formatDuration } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
@@ -6,6 +11,7 @@ type Props = {
   sunrise: string;
   sunset: string;
   daylightDuration: number;
+  /** Orto del día siguiente, para la cuenta atrás cuando ya ha anochecido. */
   nextSunrise?: string;
   locale: Locale;
 };
@@ -20,6 +26,8 @@ export default function SunArc({ now, sunrise, sunset, daylightDuration, nextSun
   const current = new Date(now).getTime();
   const rise = new Date(sunrise).getTime();
   const set = new Date(sunset).getTime();
+  // progress 0 = orto, 1 = ocaso; se mapea al ángulo π..0 para recorrer el arco
+  // de izquierda a derecha.
   const progress = Math.min(Math.max((current - rise) / (set - rise), 0), 1);
   const angle = Math.PI - progress * Math.PI;
   const sunX = CX + RADIUS * Math.cos(angle);

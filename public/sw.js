@@ -1,4 +1,13 @@
-const CACHE_NAME = "clima-v1";
+// Service Worker de Aura (PWA). Estrategias:
+//  - App shell ("/"): precache en install; en runtime, cache-first con
+//    revalidación en segundo plano (stale-while-revalidate).
+//  - APIs de Open-Meteo (*.open-meteo.com): network-first con fallback a caché,
+//    para que la última consulta siga disponible sin conexión.
+//  - Todo lo demás y `/_next/*`: se deja pasar a la red.
+//
+// Sube el número de versión al cambiar este archivo: al activarse, el Service
+// Worker borra las cachés cuyo nombre no coincida con CACHE_NAME.
+const CACHE_NAME = "aura-v1";
 const APP_SHELL = ["/"];
 
 self.addEventListener("install", (event) => {

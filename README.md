@@ -2,14 +2,10 @@
 
 Aplicación del tiempo que localiza al usuario con precisión sin comprometer su privacidad, con una estética minimalista y un fondo que reacciona en vivo a la condición meteorológica y la hora del día.
 
-<!--
-  Insignia de CI pendiente: una vez subido a GitHub, sustituye <usuario>/<repo> y descomenta:
-
-  ![CI](https://github.com/<usuario>/<repo>/actions/workflows/ci.yml/badge.svg)
--->
+![CI](https://github.com/Hugocl01/aura/actions/workflows/ci.yml/badge.svg)
 
 <!--
-  Capturas pendientes: coloca aquí 2-3 PNG/JPG en docs/screenshots/
+  Capturas pendientes: coloca 2-3 PNG/JPG en docs/screenshots/
   (p. ej. desktop-light.png, desktop-dark.png, mobile.png) y descomenta:
 
   ![Vista de escritorio](docs/screenshots/desktop-light.png)
@@ -25,7 +21,7 @@ Aplicación del tiempo que localiza al usuario con precisión sin comprometer su
 - **Fondo reactivo**: gradiente por condición y día/noche, con lluvia, nieve, niebla o tormenta animadas en CSS puro.
 - **Unidades**: toggle °C/°F y km/h · mph, persistente.
 - **Ciudades recientes**: guardadas localmente, sin servidor.
-- **PWA**: instalable, con caché offline de la última consulta y aviso de "sin conexión".
+- **PWA**: instalable, con caché offline de la última consulta (Service Worker) y aviso de "sin conexión" con la hora de la última actualización.
 - **Accesible**: navegación por teclado en el buscador, roles ARIA, anuncios en vivo para lectores de pantalla.
 - **Responsive**: de móvil a escritorio, con un layout de dos columnas en pantallas grandes.
 
@@ -33,13 +29,24 @@ Aplicación del tiempo que localiza al usuario con precisión sin comprometer su
 
 - [Next.js](https://nextjs.org) (App Router) + TypeScript + Tailwind CSS
 - [SWR](https://swr.vercel.app) para el fetching de datos
-- [Open-Meteo](https://open-meteo.com) — clima, calidad del aire y búsqueda de ciudades, gratis y sin API key
-- [BigDataCloud](https://www.bigdatacloud.com) — geocodificación inversa (coordenadas → nombre de lugar), gratis y sin API key
 - [Vitest](https://vitest.dev) para los tests unitarios, con CI en GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 
-No hay backend propio: todas las llamadas se hacen directamente desde el navegador.
+## Datos y APIs
+
+No hay backend propio: todas las llamadas se hacen directamente desde el navegador, sin API key y sin almacenar nada en un servidor.
+
+| Servicio | Endpoint | Uso | Qué se envía |
+| --- | --- | --- | --- |
+| [Open-Meteo](https://open-meteo.com) | `api.open-meteo.com/v1/forecast` | Tiempo actual, por horas y 7 días | Coordenadas |
+| [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) | `air-quality-api.open-meteo.com/v1/air-quality` | Calidad del aire (AQI europeo, PM2.5, PM10, ozono) y polen (6 tipos) | Coordenadas |
+| [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) | `geocoding-api.open-meteo.com/v1/search` | Búsqueda de ciudades | El texto que se escribe |
+| [BigDataCloud](https://www.bigdatacloud.com) | `api.bigdatacloud.net/data/reverse-geocode-client` | Geocodificación inversa (coordenadas → nombre de lugar) | Coordenadas |
+
+Los datos de polen proceden del modelo [Copernicus CAMS](https://atmosphere.copernicus.eu/) a través de Open-Meteo y solo están disponibles en Europa. Todos los valores se muestran tal cual los devuelve cada API, sin estimaciones ni clasificaciones propias. Cada servicio opera bajo su propia política de privacidad.
 
 ## Desarrollo
+
+Requiere Node.js ≥ 20.9.
 
 ```bash
 npm install
@@ -50,17 +57,22 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
-| Comando         | Qué hace                          |
-| --------------- | ---------------------------------- |
-| `npm run dev`   | Servidor de desarrollo             |
-| `npm run build` | Build de producción                |
-| `npm run start` | Sirve el build de producción       |
-| `npm run lint`  | ESLint                             |
-| `npm test`      | Tests unitarios (Vitest)           |
+| Comando             | Qué hace                                    |
+| ------------------- | ------------------------------------------- |
+| `npm run dev`       | Servidor de desarrollo                      |
+| `npm run build`     | Build de producción                         |
+| `npm run start`     | Sirve el build de producción                |
+| `npm run lint`      | ESLint                                      |
+| `npm run typecheck` | Comprueba los tipos (`tsc --noEmit`)        |
+| `npm test`          | Tests unitarios (Vitest)                    |
+
+La CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) ejecuta `lint`, `typecheck`, `test` y `build` en cada push y pull request contra `main`.
 
 ## Despliegue
 
-Antes de publicar, configura la variable de entorno `NEXT_PUBLIC_SITE_URL` con el dominio real (afecta a `sitemap.xml`, `robots.txt` y las tarjetas Open Graph). Ver [`src/lib/site.ts`](src/lib/site.ts).
+Antes de publicar, define la variable de entorno `NEXT_PUBLIC_SITE_URL` con el dominio real (afecta a `sitemap.xml`, `robots.txt` y las tarjetas Open Graph). Ver [`.env.example`](.env.example) y [`src/lib/site.ts`](src/lib/site.ts).
+
+Al no haber backend, se puede desplegar como sitio estático o en cualquier hosting con soporte para Next.js (Vercel, Netlify, etc.).
 
 ## Estructura
 
@@ -69,7 +81,7 @@ src/
   app/            rutas, metadatos, manifest, iconos generados, páginas legales
   components/     UI (secciones de la app, iconos SVG propios)
   hooks/          geolocalización, estado de conexión
-  lib/            fetch de datos, formateo, unidades, ciudades recientes, consejos
+  lib/            fetch de datos (Open-Meteo, BigDataCloud), formateo, unidades, ciudades recientes
 ```
 
 ## Licencia

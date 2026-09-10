@@ -1,3 +1,4 @@
+/** sitemap.xml. Usa `SITE_URL`, que debe apuntar al dominio real en producción. */
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 

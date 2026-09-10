@@ -1,5 +1,6 @@
 "use client";
 
+/** Pantalla de error de segmento (Next.js). Ofrece reintentar y respeta el idioma guardado. */
 import { useEffect, useState } from "react";
 import { t, type Locale } from "@/lib/i18n";
 

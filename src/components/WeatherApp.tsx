@@ -1,5 +1,16 @@
 "use client";
 
+/**
+ * Componente raíz de la app. Orquesta:
+ *  - ubicación (geolocalización → ciudad buscada → ciudad reciente → Madrid por defecto),
+ *  - la descarga del tiempo y la calidad del aire con SWR (refresco cada 10 min),
+ *  - las preferencias persistidas (unidades, idioma, marca de tiempo),
+ *  - el fondo reactivo con transición suave entre gradientes,
+ *  - y el layout de todas las secciones.
+ *
+ * Las preferencias de `localStorage` se leen tras el montaje (no en el render)
+ * para que el HTML del servidor coincida con el del primer render del cliente.
+ */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
@@ -29,10 +40,12 @@ import WeatherSkeleton from "@/components/WeatherSkeleton";
 type Place = { latitude: number; longitude: number; label: string };
 type BgLayer = { id: number; background: string };
 
+/** Ubicación por defecto (Madrid) cuando se deniega o falla la geolocalización. */
 const DEFAULT_COORDS = { latitude: 40.4168, longitude: -3.7038 };
 const UNITS_STORAGE_KEY = "weather-units";
 const LOCALE_STORAGE_KEY = "weather-locale";
 const LAST_FETCH_STORAGE_KEY = "weather-last-fetch";
+/** Intervalo de revalidación automática de SWR. */
 const REFRESH_MS = 10 * 60 * 1000;
 
 export default function WeatherApp() {
@@ -49,6 +62,9 @@ export default function WeatherApp() {
     locate();
   }, [locate]);
 
+  // Carga inicial de preferencias. Diferida (setTimeout 0) para no desincronizar
+  // servidor y cliente en la hidratación. Sin idioma guardado, se intenta
+  // deducir de `navigator.language`.
   useEffect(() => {
     const id = setTimeout(() => {
       const storedUnits = window.localStorage.getItem(UNITS_STORAGE_KEY);
@@ -83,6 +99,8 @@ export default function WeatherApp() {
     [locale],
   );
 
+  // Prioridad de ubicación: ciudad elegida a mano > geolocalización > por
+  // defecto (solo si la geolocalización ha fallado). `null` mientras se decide.
   const place: Place | null = useMemo(() => {
     if (selectedPlace) return selectedPlace;
     if (coords) return { ...coords, label: geoLabel ?? t(locale, "location.yourLocation") };
@@ -100,6 +118,8 @@ export default function WeatherApp() {
     {
       refreshInterval: REFRESH_MS,
       revalidateOnReconnect: true,
+      // Guarda cuándo se obtuvieron datos frescos por última vez, para poder
+      // mostrar "hace X" en el aviso de sin conexión.
       onSuccess: () => {
         const now = Date.now();
         setLastUpdatedAt(now);
@@ -165,6 +185,9 @@ export default function WeatherApp() {
     }
   }
 
+  // Transición de fondo: al cambiar el gradiente se apila una capa nueva que
+  // aparece con un fundido (`animate-crossfade`); 850 ms después se descartan las
+  // capas viejas y solo queda la última.
   const [bgLayers, setBgLayers] = useState<BgLayer[]>(() => [{ id: 0, background: variant.background }]);
 
   useEffect(() => {
@@ -195,6 +218,8 @@ export default function WeatherApp() {
     document.documentElement.lang = locale;
   }, [locale]);
 
+  // Ajusta la barra del navegador / marco de la PWA al color del cielo actual
+  // (primer color hex del gradiente).
   useEffect(() => {
     const color = variant.background.match(/#[0-9a-fA-F]{6}/)?.[0];
     if (!color) return;

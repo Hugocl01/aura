@@ -1,3 +1,8 @@
+/**
+ * Iconos meteorológicos SVG propios (trazo, `currentColor`). El componente por
+ * defecto `WeatherIcon` elige el icono según el código WMO y si es de día o de
+ * noche (p. ej. sol vs. luna para "despejado").
+ */
 import { getCondition } from "@/lib/weather-codes";
 
 type IconProps = { className?: string };

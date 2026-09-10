@@ -1,3 +1,7 @@
+/**
+ * Traduce los códigos meteorológicos WMO (`weather_code` de Open-Meteo) a una de
+ * las 7 categorías que usan el fondo, los iconos y las etiquetas de condición.
+ */
 import type { TranslationKey } from "@/lib/i18n";
 
 export type WeatherTheme =
@@ -9,7 +13,10 @@ export type WeatherTheme =
   | "snow"
   | "thunderstorm";
 
-// Códigos WMO usados por Open-Meteo: https://open-meteo.com/en/docs
+/**
+ * Agrupa un código WMO en su categoría. Tabla WMO 4677 tal como la expone
+ * Open-Meteo: https://open-meteo.com/en/docs
+ */
 export function getCondition(code: number): WeatherTheme {
   if (code === 0) return "clear";
   if ([1, 2, 3].includes(code)) return "cloudy";

@@ -2,6 +2,11 @@
 
 import { useEffect } from "react";
 
+/**
+ * Registra el Service Worker (`public/sw.js`) solo en producción. En desarrollo
+ * elimina cualquier registro previo para que el código nuevo no quede tapado por
+ * una versión cacheada. No renderiza nada.
+ */
 export default function ServiceWorkerRegister() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;

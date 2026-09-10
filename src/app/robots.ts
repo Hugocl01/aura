@@ -1,3 +1,4 @@
+/** robots.txt: rastreo abierto y enlace al sitemap. */
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 

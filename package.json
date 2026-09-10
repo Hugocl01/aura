@@ -2,11 +2,35 @@
   "name": "aura",
   "version": "0.1.0",
   "private": true,
+  "description": "Aplicación del tiempo minimalista y respetuosa con la privacidad, con fondo reactivo y datos en directo de Open-Meteo. Sin backend, sin cuentas, sin trackers.",
+  "author": "Hugo Cayón Laso (https://hugocl.es/)",
+  "license": "MIT",
+  "homepage": "https://github.com/Hugocl01/aura#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hugocl01/aura.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Hugocl01/aura/issues"
+  },
+  "keywords": [
+    "weather",
+    "tiempo",
+    "clima",
+    "pwa",
+    "nextjs",
+    "open-meteo",
+    "privacy"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

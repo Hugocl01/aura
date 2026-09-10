@@ -1,8 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+/**
+ * Envoltorio común de las páginas legales (aviso legal y privacidad): fondo,
+ * cabecera con título y fecha, y estilos tipográficos para `h2`/`a` del
+ * contenido. El texto va como `children` en cada página.
+ */
 type Props = {
   title: string;
+  /** Fecha de última actualización, ya formateada (p. ej. "10 de septiembre de 2026"). */
   updated: string;
   children: ReactNode;
 };

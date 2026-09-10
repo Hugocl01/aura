@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * Pronóstico de 7 días. Cada fila muestra una barra con el rango de temperatura
+ * del día situada dentro del rango de toda la semana; al pulsarla se despliega
+ * el detalle (sensación, UV, precipitación, viento, orto/ocaso).
+ */
 import { useState } from "react";
 import type { DailyPoint } from "@/lib/open-meteo";
 import { formatClock, formatDuration, formatWeekday } from "@/lib/format";
@@ -16,6 +21,7 @@ type Props = {
 
 export default function DailyForecast({ days, isDark, units, locale }: Props) {
   const [openDate, setOpenDate] = useState<string | null>(null);
+  // Rango de temperaturas de la semana: sirve de escala común para las barras.
   const weekMin = Math.min(...days.map((day) => day.tempMin));
   const weekMax = Math.max(...days.map((day) => day.tempMax));
   const range = weekMax - weekMin || 1;
@@ -29,6 +35,8 @@ export default function DailyForecast({ days, isDark, units, locale }: Props) {
       <h2 className="mb-3 font-mono text-xs uppercase tracking-[0.3em] opacity-60">{t(locale, "daily.heading")}</h2>
       <div className="flex flex-col">
         {days.map((day, index) => {
+          // Posición y ancho de la barra del día como % del rango semanal
+          // (mínimo 8 % para que un día casi isotermo siga siendo visible).
           const left = ((day.tempMin - weekMin) / range) * 100;
           const width = Math.max(((day.tempMax - day.tempMin) / range) * 100, 8);
           const isOpen = openDate === day.date;

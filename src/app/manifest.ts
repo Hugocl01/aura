@@ -1,3 +1,4 @@
+/** Web App Manifest de la PWA (nombre, iconos, colores, modo standalone). */
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {

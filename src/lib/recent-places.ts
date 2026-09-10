@@ -1,3 +1,8 @@
+/**
+ * Lista de las últimas ciudades consultadas, persistida en `localStorage`.
+ * Nunca sale del dispositivo. Todas las funciones son seguras de llamar aunque
+ * `localStorage` no esté disponible o tenga contenido inválido.
+ */
 export type RecentPlace = { latitude: number; longitude: number; label: string };
 
 const KEY = "weather-recent-places";
@@ -14,6 +19,10 @@ export function readRecentPlaces(): RecentPlace[] {
   }
 }
 
+/**
+ * Añade `place` al principio de la lista, elimina un duplicado previo (mismo
+ * `label`) y recorta a {@link MAX}. Persiste y devuelve la lista resultante.
+ */
 export function pushRecentPlace(current: RecentPlace[], place: RecentPlace): RecentPlace[] {
   const next = [place, ...current.filter((p) => p.label !== place.label)].slice(0, MAX);
   window.localStorage.setItem(KEY, JSON.stringify(next));
