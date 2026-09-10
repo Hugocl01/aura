@@ -23,7 +23,7 @@ import { getCondition, conditionLabelKey } from "@/lib/weather-codes";
 import { THEMES } from "@/lib/themes";
 import { formatClock, formatRelativeTime } from "@/lib/format";
 import type { UnitSystem } from "@/lib/units";
-import { t, type Locale, type TranslationKey } from "@/lib/i18n";
+import { LOCALE_STORAGE_KEY, readStoredLocale, t, type Locale, type TranslationKey } from "@/lib/i18n";
 import { clearRecentPlaces, pushRecentPlace, readRecentPlaces, type RecentPlace } from "@/lib/recent-places";
 import SearchBar from "@/components/SearchBar";
 import WeatherIcon, { LocateIcon } from "@/components/weather-icons";
@@ -43,10 +43,25 @@ type BgLayer = { id: number; background: string };
 /** Ubicación por defecto (Madrid) cuando se deniega o falla la geolocalización. */
 const DEFAULT_COORDS = { latitude: 40.4168, longitude: -3.7038 };
 const UNITS_STORAGE_KEY = "weather-units";
-const LOCALE_STORAGE_KEY = "weather-locale";
 const LAST_FETCH_STORAGE_KEY = "weather-last-fetch";
 /** Intervalo de revalidación automática de SWR. */
 const REFRESH_MS = 10 * 60 * 1000;
+
+// `localStorage` puede lanzar (modo restringido de algunos navegadores, cuota
+// agotada): estas ayudas lo dejan pasar sin romper la interacción.
+function readStored(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {}
+}
 
 export default function WeatherApp() {
   const { coords, status: geoStatus, error: geoError, locate } = useGeolocation();
@@ -67,13 +82,13 @@ export default function WeatherApp() {
   // deducir de `navigator.language`.
   useEffect(() => {
     const id = setTimeout(() => {
-      const storedUnits = window.localStorage.getItem(UNITS_STORAGE_KEY);
+      const storedUnits = readStored(UNITS_STORAGE_KEY);
       if (storedUnits === "metric" || storedUnits === "imperial") setUnits(storedUnits);
-      const storedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (storedLocale === "es" || storedLocale === "en") setLocale(storedLocale);
+      const storedLocale = readStoredLocale();
+      if (storedLocale) setLocale(storedLocale);
       else if (navigator.language?.toLowerCase().startsWith("en")) setLocale("en");
       setRecentPlaces(readRecentPlaces());
-      const storedFetch = window.localStorage.getItem(LAST_FETCH_STORAGE_KEY);
+      const storedFetch = readStored(LAST_FETCH_STORAGE_KEY);
       if (storedFetch) setLastUpdatedAt(Number(storedFetch));
     }, 0);
     return () => clearTimeout(id);
@@ -81,12 +96,12 @@ export default function WeatherApp() {
 
   const handleSetUnits = useCallback((next: UnitSystem) => {
     setUnits(next);
-    window.localStorage.setItem(UNITS_STORAGE_KEY, next);
+    writeStored(UNITS_STORAGE_KEY, next);
   }, []);
 
   const handleSetLocale = useCallback((next: Locale) => {
     setLocale(next);
-    window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
+    writeStored(LOCALE_STORAGE_KEY, next);
   }, []);
 
   const { data: geoLabel } = useSWR(
@@ -123,9 +138,7 @@ export default function WeatherApp() {
       onSuccess: () => {
         const now = Date.now();
         setLastUpdatedAt(now);
-        try {
-          window.localStorage.setItem(LAST_FETCH_STORAGE_KEY, String(now));
-        } catch {}
+        writeStored(LAST_FETCH_STORAGE_KEY, String(now));
       },
     },
   );

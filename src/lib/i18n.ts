@@ -167,3 +167,20 @@ export function t(locale: Locale, key: TranslationKey): string {
 export function localeTag(locale: Locale): string {
   return locale === "en" ? "en-US" : "es-ES";
 }
+
+/** Clave de `localStorage` donde se guarda el idioma elegido. */
+export const LOCALE_STORAGE_KEY = "weather-locale";
+
+/**
+ * Idioma guardado por la persona usuaria, o `null` si no hay ninguno o si el
+ * acceso a `localStorage` falla (modo restringido de algunos navegadores). Solo
+ * tiene sentido llamarla en el cliente.
+ */
+export function readStoredLocale(): Locale | null {
+  try {
+    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    return stored === "es" || stored === "en" ? stored : null;
+  } catch {
+    return null;
+  }
+}

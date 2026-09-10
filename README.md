@@ -44,6 +44,10 @@ No hay backend propio: todas las llamadas se hacen directamente desde el navegad
 
 Los datos de polen proceden del modelo [Copernicus CAMS](https://atmosphere.copernicus.eu/) a través de Open-Meteo y solo están disponibles en Europa. Todos los valores se muestran tal cual los devuelve cada API, sin estimaciones ni clasificaciones propias. Cada servicio opera bajo su propia política de privacidad.
 
+## Compatibilidad
+
+Navegadores actuales (Chrome/Edge ≥ 111, Firefox ≥ 128, Safari ≥ 16.4, todos de 2023 en adelante). Tailwind CSS v4 usa `color-mix()` y `@property`, que no se pueden emular en versiones anteriores. Los efectos animados y las transiciones respetan `prefers-reduced-motion`, y la app funciona sin conexión con la última consulta cacheada.
+
 ## Desarrollo
 
 Requiere Node.js ≥ 20.9.

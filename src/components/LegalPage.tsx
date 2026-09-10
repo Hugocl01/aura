@@ -9,11 +9,15 @@
  */
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { localeTag, t, type Locale } from "@/lib/i18n";
+import { localeTag, readStoredLocale, t, type Locale } from "@/lib/i18n";
 import { GITHUB_URL, LINKEDIN_URL, PORTFOLIO_URL } from "@/lib/site";
 
-/** Fecha ISO de la última revisión de los textos legales. */
-const UPDATED_ISO = "2026-09-10";
+/**
+ * Fecha de la última revisión de los textos legales. Con hora explícita para que
+ * `new Date` la interprete como local y no como UTC (que adelantaría un día en
+ * husos al oeste de Greenwich).
+ */
+const UPDATED_ISO = "2026-09-10T00:00:00";
 
 type Doc = "legal" | "privacy";
 
@@ -39,8 +43,8 @@ export default function LegalPage({ doc }: { doc: Doc }) {
 
   useEffect(() => {
     const id = setTimeout(() => {
-      const stored = window.localStorage.getItem("weather-locale");
-      if (stored === "es" || stored === "en") setLocale(stored);
+      const stored = readStoredLocale();
+      if (stored) setLocale(stored);
       else if (navigator.language?.toLowerCase().startsWith("en")) setLocale("en");
     }, 0);
     return () => clearTimeout(id);

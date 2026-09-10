@@ -2,15 +2,15 @@
 
 /** Pantalla de error de segmento (Next.js). Ofrece reintentar y respeta el idioma guardado. */
 import { useEffect, useState } from "react";
-import { t, type Locale } from "@/lib/i18n";
+import { readStoredLocale, t, type Locale } from "@/lib/i18n";
 
 export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const [locale, setLocale] = useState<Locale>("es");
 
   useEffect(() => {
     const id = setTimeout(() => {
-      const stored = window.localStorage.getItem("weather-locale");
-      if (stored === "es" || stored === "en") setLocale(stored);
+      const stored = readStoredLocale();
+      if (stored) setLocale(stored);
     }, 0);
     return () => clearTimeout(id);
   }, []);
