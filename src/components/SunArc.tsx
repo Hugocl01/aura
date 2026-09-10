@@ -1,4 +1,4 @@
-import { formatClock, formatDuration } from "@/lib/format";
+import { formatClock, formatCountdown, formatDuration } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
 type Props = {
@@ -6,6 +6,7 @@ type Props = {
   sunrise: string;
   sunset: string;
   daylightDuration: number;
+  nextSunrise?: string;
   locale: Locale;
 };
 
@@ -15,7 +16,7 @@ const CX = WIDTH / 2;
 const CY = HEIGHT - 8;
 const RADIUS = WIDTH / 2 - 24;
 
-export default function SunArc({ now, sunrise, sunset, daylightDuration, locale }: Props) {
+export default function SunArc({ now, sunrise, sunset, daylightDuration, nextSunrise, locale }: Props) {
   const current = new Date(now).getTime();
   const rise = new Date(sunrise).getTime();
   const set = new Date(sunset).getTime();
@@ -25,6 +26,18 @@ export default function SunArc({ now, sunrise, sunset, daylightDuration, locale 
   const sunY = CY - RADIUS * Math.sin(angle);
   const pathD = `M ${CX - RADIUS} ${CY} A ${RADIUS} ${RADIUS} 0 0 1 ${CX + RADIUS} ${CY}`;
   const isDaytime = current >= rise && current <= set;
+
+  let countdown: string | null = null;
+  if (current < rise) {
+    countdown = `${t(locale, "sun.sunriseIn")} ${formatCountdown((rise - current) / 1000)}`;
+  } else if (isDaytime) {
+    countdown = `${t(locale, "sun.sunsetIn")} ${formatCountdown((set - current) / 1000)}`;
+  } else if (nextSunrise) {
+    const nextRise = new Date(nextSunrise).getTime();
+    if (Number.isFinite(nextRise) && nextRise > current) {
+      countdown = `${t(locale, "sun.sunriseIn")} ${formatCountdown((nextRise - current) / 1000)}`;
+    }
+  }
 
   return (
     <div className="flex w-full max-w-xs flex-col items-center gap-2">
@@ -48,6 +61,9 @@ export default function SunArc({ now, sunrise, sunset, daylightDuration, locale 
         </span>
         <span>{formatClock(sunset, locale)}</span>
       </div>
+      {countdown && (
+        <p className="font-mono text-[11px] uppercase tracking-widest opacity-40">{countdown}</p>
+      )}
     </div>
   );
 }

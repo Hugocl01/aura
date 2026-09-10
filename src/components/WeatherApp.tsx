@@ -8,20 +8,19 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { fetchWeather, type GeoResult } from "@/lib/open-meteo";
 import { reverseGeocode } from "@/lib/reverse-geocode";
 import { fetchAirQuality } from "@/lib/air-quality";
-import { getWeatherTip } from "@/lib/tips";
 import { getCondition, conditionLabelKey } from "@/lib/weather-codes";
 import { THEMES } from "@/lib/themes";
-import { formatClock } from "@/lib/format";
-import { toKmh, type UnitSystem } from "@/lib/units";
+import { formatClock, formatRelativeTime } from "@/lib/format";
+import type { UnitSystem } from "@/lib/units";
 import { t, type Locale, type TranslationKey } from "@/lib/i18n";
 import { clearRecentPlaces, pushRecentPlace, readRecentPlaces, type RecentPlace } from "@/lib/recent-places";
 import SearchBar from "@/components/SearchBar";
 import WeatherIcon, { LocateIcon } from "@/components/weather-icons";
 import { ShareIcon, CheckIcon } from "@/components/stat-icons";
 import SunArc from "@/components/SunArc";
-import MoonPhase from "@/components/MoonPhase";
 import TemperatureTrend from "@/components/TemperatureTrend";
 import HourlyForecast from "@/components/HourlyForecast";
+import PrecipitationChart from "@/components/PrecipitationChart";
 import StatGrid from "@/components/StatGrid";
 import DailyForecast from "@/components/DailyForecast";
 import WeatherBackground from "@/components/WeatherBackground";
@@ -33,6 +32,8 @@ type BgLayer = { id: number; background: string };
 const DEFAULT_COORDS = { latitude: 40.4168, longitude: -3.7038 };
 const UNITS_STORAGE_KEY = "weather-units";
 const LOCALE_STORAGE_KEY = "weather-locale";
+const LAST_FETCH_STORAGE_KEY = "weather-last-fetch";
+const REFRESH_MS = 10 * 60 * 1000;
 
 export default function WeatherApp() {
   const { coords, status: geoStatus, error: geoError, locate } = useGeolocation();
@@ -42,6 +43,7 @@ export default function WeatherApp() {
   const [locale, setLocale] = useState<Locale>("es");
   const [recentPlaces, setRecentPlaces] = useState<RecentPlace[]>([]);
   const [shareCopied, setShareCopied] = useState(false);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(null);
 
   useEffect(() => {
     locate();
@@ -53,7 +55,10 @@ export default function WeatherApp() {
       if (storedUnits === "metric" || storedUnits === "imperial") setUnits(storedUnits);
       const storedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
       if (storedLocale === "es" || storedLocale === "en") setLocale(storedLocale);
+      else if (navigator.language?.toLowerCase().startsWith("en")) setLocale("en");
       setRecentPlaces(readRecentPlaces());
+      const storedFetch = window.localStorage.getItem(LAST_FETCH_STORAGE_KEY);
+      if (storedFetch) setLastUpdatedAt(Number(storedFetch));
     }, 0);
     return () => clearTimeout(id);
   }, []);
@@ -92,11 +97,23 @@ export default function WeatherApp() {
   } = useSWR(
     place ? (["weather", place.latitude, place.longitude, units] as const) : null,
     ([, latitude, longitude, unitSystem]) => fetchWeather(latitude, longitude, unitSystem),
+    {
+      refreshInterval: REFRESH_MS,
+      revalidateOnReconnect: true,
+      onSuccess: () => {
+        const now = Date.now();
+        setLastUpdatedAt(now);
+        try {
+          window.localStorage.setItem(LAST_FETCH_STORAGE_KEY, String(now));
+        } catch {}
+      },
+    },
   );
 
   const { data: airQuality } = useSWR(
     place ? (["air-quality", place.latitude, place.longitude] as const) : null,
     ([, latitude, longitude]) => fetchAirQuality(latitude, longitude),
+    { refreshInterval: REFRESH_MS, revalidateOnReconnect: true },
   );
 
   const handleSelectPlace = useCallback((result: GeoResult) => {
@@ -120,27 +137,15 @@ export default function WeatherApp() {
   }, [locate]);
 
   const condition = weather ? getCondition(weather.current.weatherCode) : null;
+  const today = weather?.daily[0];
   const variant = condition
     ? THEMES[condition][weather!.current.isDay ? "day" : "night"]
     : THEMES.clear.day;
-  const today = weather?.daily[0];
   const conditionLabel = condition ? t(locale, conditionLabelKey(condition)) : "";
 
   const yesterdayDiff =
     weather?.current.yesterdayTemperature != null
       ? Math.round(weather.current.temperature - weather.current.yesterdayTemperature)
-      : null;
-
-  const tip =
-    weather && condition
-      ? getWeatherTip({
-          theme: condition,
-          isDay: weather.current.isDay,
-          temperature: weather.current.temperature,
-          precipitationProbability: weather.hourly[0]?.precipitationProbability ?? 0,
-          uvIndex: weather.current.uvIndex,
-          windKmh: toKmh(weather.current.windSpeed, units),
-        })
       : null;
 
   function handleShare() {
@@ -185,6 +190,22 @@ export default function WeatherApp() {
       document.title = t(locale, "app.name");
     };
   }, [weather, place, locale]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  useEffect(() => {
+    const color = variant.background.match(/#[0-9a-fA-F]{6}/)?.[0];
+    if (!color) return;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    meta.content = color;
+  }, [variant.background]);
 
   return (
     <div className="relative min-h-screen w-full">
@@ -311,6 +332,7 @@ export default function WeatherApp() {
         {!isOnline && (
           <p className="text-center font-mono text-[11px] uppercase tracking-[0.2em] opacity-60 lg:col-span-2">
             {t(locale, "offline.message")}
+            {lastUpdatedAt && ` · ${formatRelativeTime(lastUpdatedAt, locale)}`}
           </p>
         )}
 
@@ -358,7 +380,6 @@ export default function WeatherApp() {
                       : `${yesterdayDiff > 0 ? "+" : ""}${yesterdayDiff}° ${t(locale, "hero.vsYesterday")}`}
                   </p>
                 )}
-                {tip && <p className="mt-1 text-sm italic opacity-70">{t(locale, tip)}</p>}
                 <div className="mt-3">
                   <TemperatureTrend
                     points={weather.temperatureTrend}
@@ -378,13 +399,17 @@ export default function WeatherApp() {
                   sunrise={today.sunrise}
                   sunset={today.sunset}
                   daylightDuration={today.daylightDuration}
+                  nextSunrise={weather.daily[1]?.sunrise}
                   locale={locale}
                 />
-                <MoonPhase now={weather.current.time} locale={locale} />
               </section>
 
               <div key={`hourly-${place?.label}`} className="animate-fade-up" style={{ animationDelay: "140ms" }}>
                 <HourlyForecast hours={weather.hourly} isDark={variant.isDark} locale={locale} />
+              </div>
+
+              <div key={`precip-${place?.label}`} className="animate-fade-up" style={{ animationDelay: "170ms" }}>
+                <PrecipitationChart hours={weather.hourly} isDark={variant.isDark} locale={locale} />
               </div>
             </div>
 
@@ -401,7 +426,7 @@ export default function WeatherApp() {
               </div>
 
               <div key={`daily-${place?.label}`} className="animate-fade-up" style={{ animationDelay: "260ms" }}>
-                <DailyForecast days={weather.daily} isDark={variant.isDark} locale={locale} />
+                <DailyForecast days={weather.daily} isDark={variant.isDark} units={units} locale={locale} />
               </div>
             </div>
 

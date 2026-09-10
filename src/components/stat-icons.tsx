@@ -94,6 +94,18 @@ export function CheckIcon({ className }: IconProps) {
   );
 }
 
+export function PollenIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <circle cx="12" cy="12" r="2.4" />
+      <path d="M12 3.5a2.7 2.7 0 0 1 0 5.4 2.7 2.7 0 0 1 0-5.4Z" />
+      <path d="M12 15.1a2.7 2.7 0 0 1 0 5.4 2.7 2.7 0 0 1 0-5.4Z" />
+      <path d="M3.5 12a2.7 2.7 0 0 1 5.4 0 2.7 2.7 0 0 1-5.4 0Z" />
+      <path d="M15.1 12a2.7 2.7 0 0 1 5.4 0 2.7 2.7 0 0 1-5.4 0Z" />
+    </svg>
+  );
+}
+
 type WindArrowProps = IconProps & { degrees: number };
 
 export function WindArrowIcon({ className, degrees }: WindArrowProps) {

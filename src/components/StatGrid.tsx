@@ -1,8 +1,7 @@
 import type { CurrentWeather, DailyPoint } from "@/lib/open-meteo";
 import type { AirQuality } from "@/lib/air-quality";
-import { aqiDescriptor } from "@/lib/air-quality";
-import { beaufortKey, degreesToCompass, uvDescriptor } from "@/lib/format";
-import { toKmh, windUnitLabel, type UnitSystem } from "@/lib/units";
+import { pollenTypeKey } from "@/lib/air-quality";
+import { windUnitLabel, type UnitSystem } from "@/lib/units";
 import { t, type Locale } from "@/lib/i18n";
 import {
   ThermometerIcon,
@@ -14,6 +13,7 @@ import {
   SunHazeIcon,
   WindArrowIcon,
   AirIcon,
+  PollenIcon,
 } from "@/components/stat-icons";
 
 type Props = {
@@ -26,10 +26,8 @@ type Props = {
 };
 
 export default function StatGrid({ current, today, isDark, units, locale, airQuality }: Props) {
-  const uv = uvDescriptor(current.uvIndex ?? 0);
-  const aqi = airQuality?.europeanAqi != null ? aqiDescriptor(airQuality.europeanAqi) : null;
+  const pollen = airQuality?.pollen ?? null;
   const windLabel = windUnitLabel(units);
-  const beaufort = t(locale, beaufortKey(toKmh(current.windSpeed, units)));
   const cardClass = `flex flex-col justify-between gap-3 rounded-2xl border p-4 backdrop-blur-md ${
     isDark ? "border-white/10 bg-white/5" : "border-black/5 bg-white/40"
   }`;
@@ -63,9 +61,7 @@ export default function StatGrid({ current, today, isDark, units, locale, airQua
           <span className={valueClass}>
             {Math.round(current.windSpeed)} <span className="text-sm">{windLabel}</span>
           </span>
-          <span className={subClass}>
-            {degreesToCompass(current.windDirection, locale)} · {beaufort}
-          </span>
+          <span className={subClass}>{Math.round(current.windDirection)}°</span>
           <span className={subClass}>
             {t(locale, "stats.gusts")} {Math.round(current.windGusts)} {windLabel}
           </span>
@@ -91,18 +87,9 @@ export default function StatGrid({ current, today, isDark, units, locale, airQua
           <span className={labelClass}>
             <SunHazeIcon className={iconClass} /> {t(locale, "stats.uvIndex")}
           </span>
-          <div className="flex items-center gap-2">
-            <span className={valueClass}>{current.uvIndex !== null ? Math.round(current.uvIndex) : "–"}</span>
-            <span
-              className="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider"
-              style={{
-                backgroundColor: `${uv.colorDark}33`,
-                color: isDark ? uv.colorDark : uv.colorLight,
-              }}
-            >
-              {t(locale, uv.key)}
-            </span>
-          </div>
+          <span className={valueClass}>
+            {current.uvIndex !== null ? Math.round(current.uvIndex) : "–"}
+          </span>
         </div>
 
         {current.visibility !== null && (
@@ -137,26 +124,27 @@ export default function StatGrid({ current, today, isDark, units, locale, airQua
           </span>
         </div>
 
-        {aqi && (
+        {airQuality?.europeanAqi != null && (
           <div className={cardClass}>
             <span className={labelClass}>
               <AirIcon className={iconClass} /> {t(locale, "stats.airQuality")}
             </span>
-            <div className="flex items-center gap-2">
-              <span className={valueClass}>{Math.round(airQuality!.europeanAqi!)}</span>
-              <span
-                className="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider"
-                style={{
-                  backgroundColor: `${aqi.colorDark}33`,
-                  color: isDark ? aqi.colorDark : aqi.colorLight,
-                }}
-              >
-                {t(locale, aqi.key)}
-              </span>
-            </div>
-            {airQuality?.pm2_5 != null && (
+            <span className={valueClass}>{Math.round(airQuality.europeanAqi)}</span>
+            {airQuality.pm2_5 != null && (
               <span className={subClass}>PM2.5 {Math.round(airQuality.pm2_5)} µg/m³</span>
             )}
+          </div>
+        )}
+
+        {pollen && (
+          <div className={cardClass}>
+            <span className={labelClass}>
+              <PollenIcon className={iconClass} /> {t(locale, "stats.pollen")}
+            </span>
+            <span className={valueClass}>
+              {Math.round(pollen.value * 10) / 10} <span className="text-sm">{t(locale, "pollen.unit")}</span>
+            </span>
+            <span className={subClass}>{t(locale, pollenTypeKey(pollen.type))}</span>
           </div>
         )}
       </div>

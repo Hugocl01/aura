@@ -20,10 +20,9 @@ Aplicación del tiempo que localiza al usuario con precisión sin comprometer su
 ## Características
 
 - **Ubicación precisa y privada**: Geolocation API nativa del navegador (con permiso explícito), sin trackers ni cuentas.
-- **Datos completos**: temperatura, sensación térmica, humedad, viento (velocidad, dirección, ráfagas, escala Beaufort), presión, nubosidad, índice UV, calidad del aire (AQI + PM2.5), visibilidad, precipitación, amanecer/atardecer, fase lunar y comparación con el mismo momento de ayer.
-- **Pronóstico**: próximas 12 horas, tendencia de temperatura y 7 días.
-- **Consejo del día**: sugerencia generada según las condiciones (paraguas, protección solar, abrigo…).
-- **Fondo reactivo**: gradiente por condición/hora del día, con lluvia, nieve, niebla o tormenta animadas en CSS puro.
+- **Datos completos**: temperatura, sensación térmica, humedad, viento (velocidad, dirección en grados, ráfagas), presión, nubosidad, índice UV, calidad del aire (AQI + PM2.5), polen, visibilidad, precipitación, amanecer/atardecer y comparación con el mismo momento de ayer. Todos los valores provienen directamente de Open-Meteo, sin estimaciones ni clasificaciones propias.
+- **Pronóstico**: próximas 12 horas, tendencia de temperatura interactiva, gráfica de probabilidad de lluvia por hora y 7 días con detalle por día.
+- **Fondo reactivo**: gradiente por condición y día/noche, con lluvia, nieve, niebla o tormenta animadas en CSS puro.
 - **Unidades**: toggle °C/°F y km/h · mph, persistente.
 - **Ciudades recientes**: guardadas localmente, sin servidor.
 - **PWA**: instalable, con caché offline de la última consulta y aviso de "sin conexión".
@@ -70,7 +69,7 @@ src/
   app/            rutas, metadatos, manifest, iconos generados, páginas legales
   components/     UI (secciones de la app, iconos SVG propios)
   hooks/          geolocalización, estado de conexión
-  lib/            fetch de datos, formateo, fase lunar, unidades, ciudades recientes, consejos
+  lib/            fetch de datos, formateo, unidades, ciudades recientes, consejos
 ```
 
 ## Licencia

@@ -192,7 +192,11 @@ export async function fetchWeather(
   return { current, hourly, daily, temperatureTrend };
 }
 
-export async function searchPlaces(query: string, locale: Locale): Promise<GeoResult[]> {
+export async function searchPlaces(
+  query: string,
+  locale: Locale,
+  signal?: AbortSignal,
+): Promise<GeoResult[]> {
   const trimmed = query.trim();
   if (trimmed.length < 2) return [];
 
@@ -203,7 +207,7 @@ export async function searchPlaces(query: string, locale: Locale): Promise<GeoRe
     format: "json",
   });
 
-  const res = await fetch(`${GEOCODING_URL}?${params.toString()}`);
+  const res = await fetch(`${GEOCODING_URL}?${params.toString()}`, { signal });
   if (!res.ok) throw new Error("errors.searchFetch");
   const data = await res.json();
   return data.results ?? [];

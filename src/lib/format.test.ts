@@ -1,52 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beaufortKey, degreesToCompass, formatDuration, uvDescriptor } from "./format";
-
-describe("beaufortKey", () => {
-  it("classifies calm winds", () => {
-    expect(beaufortKey(0)).toBe("beaufort.calm");
-  });
-
-  it("classifies extreme winds as hurricane", () => {
-    expect(beaufortKey(150)).toBe("beaufort.hurricane");
-  });
-
-  it("never decreases in intensity as wind speed increases", () => {
-    const scale = [
-      "beaufort.calm", "beaufort.lightAir", "beaufort.lightBreeze", "beaufort.gentleBreeze",
-      "beaufort.moderateBreeze", "beaufort.freshBreeze", "beaufort.strongBreeze", "beaufort.nearGale",
-      "beaufort.gale", "beaufort.strongGale", "beaufort.storm", "beaufort.violentStorm", "beaufort.hurricane",
-    ];
-    let lastIndex = -1;
-    for (let speed = 0; speed <= 130; speed += 5) {
-      const index = scale.indexOf(beaufortKey(speed));
-      expect(index).toBeGreaterThanOrEqual(lastIndex);
-      lastIndex = index;
-    }
-  });
-});
-
-describe("degreesToCompass", () => {
-  it("maps 0 to N", () => {
-    expect(degreesToCompass(0, "es")).toBe("N");
-  });
-
-  it("maps 90 to E", () => {
-    expect(degreesToCompass(90, "es")).toBe("E");
-  });
-
-  it("maps 180 to S", () => {
-    expect(degreesToCompass(180, "es")).toBe("S");
-  });
-
-  it("wraps 360 back to N", () => {
-    expect(degreesToCompass(360, "es")).toBe("N");
-  });
-
-  it("uses locale-specific abbreviations for southwest", () => {
-    expect(degreesToCompass(225, "es")).toBe("SO");
-    expect(degreesToCompass(225, "en")).toBe("SW");
-  });
-});
+import { formatCountdown, formatDuration } from "./format";
 
 describe("formatDuration", () => {
   it("formats whole hours", () => {
@@ -58,12 +11,16 @@ describe("formatDuration", () => {
   });
 });
 
-describe("uvDescriptor", () => {
-  it("labels low UV", () => {
-    expect(uvDescriptor(1).key).toBe("uv.low");
+describe("formatCountdown", () => {
+  it("shows only minutes under an hour", () => {
+    expect(formatCountdown(20 * 60)).toBe("20 min");
   });
 
-  it("labels extreme UV", () => {
-    expect(uvDescriptor(12).key).toBe("uv.extreme");
+  it("shows hours and minutes past an hour", () => {
+    expect(formatCountdown(2 * 3600 + 14 * 60)).toBe("2 h 14 min");
+  });
+
+  it("never goes negative", () => {
+    expect(formatCountdown(-500)).toBe("0 min");
   });
 });

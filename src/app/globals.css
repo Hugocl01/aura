@@ -22,7 +22,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 .scrollbar-none {
@@ -127,4 +127,11 @@ body {
 
 .animate-crossfade {
   animation: crossfade-in 0.8s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-crossfade {
+    animation: none;
+  }
 }

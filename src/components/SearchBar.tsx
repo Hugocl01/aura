@@ -57,19 +57,24 @@ export default function SearchBar({ onSelect, isDark, locale }: Props) {
 
   useEffect(() => {
     if (query.trim().length < 2) return;
+    const controller = new AbortController();
     const handle = setTimeout(() => {
-      searchPlaces(query, locale)
+      searchPlaces(query, locale, controller.signal)
         .then((data) => {
           setResults(data);
           setOpen(true);
           setActiveIndex(-1);
         })
-        .catch(() => {
+        .catch((error) => {
+          if (error?.name === "AbortError") return;
           setResults([]);
           setOpen(true);
         });
     }, 300);
-    return () => clearTimeout(handle);
+    return () => {
+      clearTimeout(handle);
+      controller.abort();
+    };
   }, [query, locale]);
 
   useEffect(() => {

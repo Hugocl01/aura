@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import type { TrendPoint } from "@/lib/open-meteo";
+import { formatClock, formatWeekday } from "@/lib/format";
 import { t, type Locale } from "@/lib/i18n";
 
 type Props = {
@@ -11,6 +15,8 @@ const WIDTH = 280;
 const HEIGHT = 56;
 
 export default function TemperatureTrend({ points, now, locale }: Props) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
   if (points.length < 2) return null;
 
   const temps = points.map((p) => p.temperature);
@@ -30,9 +36,31 @@ export default function TemperatureTrend({ points, now, locale }: Props) {
   const nowIndex = points.findIndex((p) => p.time === now);
   const nowPoint = nowIndex >= 0 ? coords[nowIndex] : null;
 
+  const active = activeIndex !== null ? { point: coords[activeIndex], data: points[activeIndex] } : null;
+
+  function handlePointer(event: React.PointerEvent<SVGSVGElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const fraction = (event.clientX - rect.left) / rect.width;
+    const index = Math.min(Math.max(Math.round(fraction * (points.length - 1)), 0), points.length - 1);
+    setActiveIndex(index);
+  }
+
+  const activeDay =
+    active && new Date(active.data.time).getDate() !== new Date(now).getDate()
+      ? `${formatWeekday(active.data.time, 1, locale)} `
+      : "";
+
   return (
     <div className="flex w-full max-w-xs flex-col gap-1">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full overflow-visible">
+      <svg
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        className="w-full touch-pan-y overflow-visible"
+        onPointerMove={handlePointer}
+        onPointerDown={handlePointer}
+        onPointerLeave={() => setActiveIndex(null)}
+        role="img"
+        aria-label={t(locale, "trend.label")}
+      >
         <path d={areaD} fill="currentColor" opacity={0.08} />
         <path
           d={pathD}
@@ -44,10 +72,28 @@ export default function TemperatureTrend({ points, now, locale }: Props) {
           opacity={0.6}
         />
         {nowPoint && <circle cx={nowPoint.x} cy={nowPoint.y} r={3} fill="currentColor" />}
+        {active && (
+          <g>
+            <line
+              x1={active.point.x}
+              y1={0}
+              x2={active.point.x}
+              y2={HEIGHT}
+              stroke="currentColor"
+              strokeWidth={1}
+              strokeOpacity={0.35}
+            />
+            <circle cx={active.point.x} cy={active.point.y} r={3.5} fill="currentColor" />
+          </g>
+        )}
       </svg>
       <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest opacity-40">
         <span>{Math.round(min)}°</span>
-        <span>{t(locale, "trend.label")}</span>
+        <span className={active ? "opacity-100" : ""}>
+          {active
+            ? `${activeDay}${formatClock(active.data.time, locale)} · ${Math.round(active.data.temperature)}°`
+            : t(locale, "trend.label")}
+        </span>
         <span>{Math.round(max)}°</span>
       </div>
     </div>

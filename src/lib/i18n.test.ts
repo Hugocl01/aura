@@ -4,11 +4,9 @@ import { t, type TranslationKey } from "./i18n";
 const keys: TranslationKey[] = [
   "app.name",
   "condition.clear",
-  "beaufort.calm",
-  "uv.low",
-  "aqi.good",
-  "moonPhase.newMoon",
-  "tip.enjoyDay",
+  "stats.humidity",
+  "pollen.grass",
+  "precip.heading",
 ];
 
 describe("i18n", () => {
