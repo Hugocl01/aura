@@ -17,7 +17,7 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
 
   return (
     <div
-      className="flex min-h-screen w-full flex-col items-center justify-center gap-4 px-6 text-center text-white"
+      className="safe-area flex min-h-dvh w-full flex-col items-center justify-center gap-4 px-6 text-center text-white"
       style={{ background: "linear-gradient(160deg, #232526 0%, #414345 100%)" }}
     >
       <p className="font-mono text-sm uppercase tracking-[0.3em] opacity-60">{t(locale, "errorPage.title")}</p>

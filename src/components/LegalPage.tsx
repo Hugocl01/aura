@@ -64,7 +64,7 @@ export default function LegalPage({ doc }: { doc: Doc }) {
 
   return (
     <div
-      className="min-h-screen w-full text-white"
+      className="safe-area min-h-dvh w-full text-white"
       style={{ background: "linear-gradient(160deg, #4b6cb7 0%, #182848 100%)" }}
     >
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-16 sm:px-8">

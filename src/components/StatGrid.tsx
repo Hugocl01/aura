@@ -35,10 +35,13 @@ export default function StatGrid({ current, today, isDark, units, locale, airQua
   const windLabel = windUnitLabel(units);
   // Contenido alineado arriba: el valor va justo bajo su etiqueta en todas las
   // tarjetas, tengan o no líneas secundarias (como la de viento).
-  const cardClass = `flex flex-col gap-3 rounded-2xl border p-4 backdrop-blur-md ${
+  const cardClass = `flex flex-col gap-3 rounded-2xl border p-3 backdrop-blur-md min-[360px]:p-4 ${
     isDark ? "border-white/10 bg-white/5" : "border-black/5 bg-white/40"
   }`;
-  const labelClass = "flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] opacity-50";
+  // En 320 px el tracking y el padding se reducen para que "PRECIPITACIÓN" quepa
+  // entera; `overflow-wrap:anywhere` queda como red de seguridad.
+  const labelClass =
+    "flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.03em] opacity-50 [overflow-wrap:anywhere] min-[360px]:tracking-[0.14em] sm:tracking-[0.2em]";
   const valueClass = "font-mono text-2xl tabular-nums";
   const subClass = "font-mono text-[11px] opacity-50";
   const iconClass = "h-3.5 w-3.5 shrink-0";

@@ -49,7 +49,7 @@ export default function SunArc({ now, sunrise, sunset, daylightDuration, nextSun
 
   return (
     <div className="flex w-full max-w-xs flex-col items-center gap-2">
-      <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="overflow-visible">
+      <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="h-auto max-w-full overflow-visible">
         <line x1={28} y1={CY} x2={WIDTH - 28} y2={CY} stroke="currentColor" strokeOpacity={0.15} strokeWidth={1} />
         <path
           d={pathD}

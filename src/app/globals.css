@@ -25,13 +25,70 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-.scrollbar-none {
+/* Evita el retardo y el zoom por doble toque en botones y enlaces (iOS/Android). */
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+
+/* Margen de seguridad (notch, isla dinámica, barra de inicio) para que nada
+   quede tapado con `viewport-fit=cover`. Se aplica al contenedor de cada página,
+   no al `body`, para que el fondo siga llegando hasta los bordes. */
+.safe-area {
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
+
+/* Scroll horizontal sin barra en táctil; con ratón se muestra una barra fina y
+   discreta, porque si no no habría forma evidente de desplazar la tira. */
+.scrollbar-subtle {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-.scrollbar-none::-webkit-scrollbar {
+.scrollbar-subtle::-webkit-scrollbar {
   display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scrollbar-subtle {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
+  }
+
+  .scrollbar-subtle::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
+
+  .scrollbar-subtle::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: color-mix(in srgb, currentColor 30%, transparent);
+  }
+}
+
+/* Monitores grandes y ultra-wide: todo el diseño está en `rem`, así que subir el
+   tamaño base lo escala de forma proporcional en vez de dejar una columna
+   diminuta en medio de la pantalla. */
+@media (min-width: 1920px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+@media (min-width: 2560px) {
+  html {
+    font-size: 125%;
+  }
+}
+
+@media (min-width: 3200px) {
+  html {
+    font-size: 150%;
+  }
 }
 
 @keyframes fade-up {

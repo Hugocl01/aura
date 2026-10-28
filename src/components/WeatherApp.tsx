@@ -246,7 +246,7 @@ export default function WeatherApp() {
   }, [variant.background]);
 
   return (
-    <div className="relative min-h-screen w-full">
+    <div className="safe-area relative min-h-dvh w-full">
       <div className="absolute inset-0">
         {bgLayers.map((layer) => (
           <div key={layer.id} className="animate-crossfade absolute inset-0" style={{ background: layer.background }} />
@@ -256,7 +256,7 @@ export default function WeatherApp() {
       <WeatherBackground theme={condition ?? "clear"} />
 
       <div
-        className={`relative z-10 mx-auto grid min-h-screen w-full max-w-2xl grid-cols-1 gap-9 px-5 py-10 sm:px-8 sm:py-12 lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:gap-x-14 lg:px-10 xl:max-w-6xl ${
+        className={`relative z-10 mx-auto grid min-h-dvh w-full max-w-2xl grid-cols-1 gap-9 px-5 py-10 sm:px-8 sm:py-12 lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:gap-x-14 lg:px-10 xl:max-w-6xl ${
           variant.isDark ? "text-white" : "text-zinc-900"
         }`}
       >
@@ -268,7 +268,7 @@ export default function WeatherApp() {
 
             <div className="flex items-center gap-2 self-end sm:gap-3 sm:self-auto">
               <div
-                className={`flex shrink-0 items-center rounded-full border p-0.5 font-mono text-xs ${
+                className={`flex h-10 shrink-0 items-center rounded-full border p-0.5 font-mono text-xs ${
                   variant.isDark ? "border-white/20" : "border-black/10"
                 }`}
               >
@@ -276,7 +276,7 @@ export default function WeatherApp() {
                   type="button"
                   onClick={() => handleSetLocale("es")}
                   aria-pressed={locale === "es"}
-                  className={`rounded-full px-2.5 py-1.5 uppercase transition-colors ${
+                  className={`rounded-full px-3 py-1.5 min-w-10 h-8 uppercase transition-colors ${
                     locale === "es" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
                   }`}
                 >
@@ -286,7 +286,7 @@ export default function WeatherApp() {
                   type="button"
                   onClick={() => handleSetLocale("en")}
                   aria-pressed={locale === "en"}
-                  className={`rounded-full px-2.5 py-1.5 uppercase transition-colors ${
+                  className={`rounded-full px-3 py-1.5 min-w-10 h-8 uppercase transition-colors ${
                     locale === "en" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
                   }`}
                 >
@@ -295,7 +295,7 @@ export default function WeatherApp() {
               </div>
 
               <div
-                className={`flex shrink-0 items-center rounded-full border p-0.5 font-mono text-xs ${
+                className={`flex h-10 shrink-0 items-center rounded-full border p-0.5 font-mono text-xs ${
                   variant.isDark ? "border-white/20" : "border-black/10"
                 }`}
               >
@@ -303,7 +303,7 @@ export default function WeatherApp() {
                   type="button"
                   onClick={() => handleSetUnits("metric")}
                   aria-pressed={units === "metric"}
-                  className={`rounded-full px-2.5 py-1.5 transition-colors ${
+                  className={`rounded-full px-3 py-1.5 min-w-10 h-8 transition-colors ${
                     units === "metric" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
                   }`}
                 >
@@ -313,7 +313,7 @@ export default function WeatherApp() {
                   type="button"
                   onClick={() => handleSetUnits("imperial")}
                   aria-pressed={units === "imperial"}
-                  className={`rounded-full px-2.5 py-1.5 transition-colors ${
+                  className={`rounded-full px-3 py-1.5 min-w-10 h-8 transition-colors ${
                     units === "imperial" ? (variant.isDark ? "bg-white/20" : "bg-black/10") : "opacity-50"
                   }`}
                 >
@@ -354,7 +354,8 @@ export default function WeatherApp() {
                   key={recent.label}
                   type="button"
                   onClick={() => handleSelectRecent(recent)}
-                  className={`rounded-full border px-3 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                  title={recent.label}
+                  className={`max-w-full truncate rounded-full border px-3 py-2 font-mono text-[11px] uppercase tracking-wider transition-colors ${
                     variant.isDark
                       ? "border-white/15 opacity-70 hover:opacity-100"
                       : "border-black/10 opacity-70 hover:opacity-100"
@@ -367,7 +368,7 @@ export default function WeatherApp() {
                 type="button"
                 onClick={handleClearRecent}
                 aria-label={t(locale, "recent.clearAria")}
-                className="rounded-full px-2 py-1 font-mono text-[11px] uppercase tracking-wider opacity-40 transition-opacity hover:opacity-80"
+                className="rounded-full px-2 py-2 font-mono text-[11px] uppercase tracking-wider opacity-40 transition-opacity hover:opacity-80"
               >
                 {t(locale, "recent.clear")}
               </button>
@@ -416,7 +417,7 @@ export default function WeatherApp() {
                   {Math.round(weather.current.temperature)}°
                 </p>
                 <p className="text-lg opacity-80">{conditionLabel}</p>
-                <p className="font-mono text-xs uppercase tracking-widest opacity-50">
+                <p className="text-balance font-mono text-xs uppercase tracking-widest opacity-50">
                   {t(locale, "hero.feelsLike")} {Math.round(weather.current.apparentTemperature)}° ·{" "}
                   {t(locale, "hero.max")} {Math.round(today.tempMax)}° · {t(locale, "hero.min")}{" "}
                   {Math.round(today.tempMin)}°
@@ -482,11 +483,11 @@ export default function WeatherApp() {
               <span>
                 {t(locale, "footer.updatedAt")} {formatClock(weather.current.time, locale)}
               </span>
-              <span className="flex gap-3">
-                <Link href="/aviso-legal" className="hover:opacity-100">
+              <span className="flex gap-1">
+                <Link href="/aviso-legal" className="px-2 py-2.5 hover:opacity-100">
                   {t(locale, "footer.legal")}
                 </Link>
-                <Link href="/privacidad" className="hover:opacity-100">
+                <Link href="/privacidad" className="px-2 py-2.5 hover:opacity-100">
                   {t(locale, "footer.privacy")}
                 </Link>
               </span>

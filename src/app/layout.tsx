@@ -44,6 +44,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0f172a",
+  // Necesario para que `env(safe-area-inset-*)` valga algo en iPhone (notch,
+  // isla dinámica) y para la PWA con barra de estado translúcida.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -107,7 +107,13 @@ export default function SearchBar({ onSelect, isDark, locale }: Props) {
         aria-expanded={open}
         aria-controls="search-results"
         aria-autocomplete="list"
-        className={`w-full border-b bg-transparent px-1 py-2 font-mono text-sm uppercase tracking-widest outline-none placeholder:opacity-50 ${
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        enterKeyHint="search"
+        // 16 px en táctil: por debajo, Safari iOS hace zoom al enfocar el campo.
+        className={`w-full border-b bg-transparent px-1 py-2 font-mono text-sm uppercase tracking-widest outline-none placeholder:opacity-50 pointer-coarse:text-base ${
           isDark ? "border-white/30 text-white" : "border-zinc-900/30 text-zinc-900"
         }`}
       />
@@ -115,8 +121,8 @@ export default function SearchBar({ onSelect, isDark, locale }: Props) {
         <ul
           id="search-results"
           role="listbox"
-          className={`absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-md border font-mono text-sm backdrop-blur-md ${
-            isDark ? "border-white/20 bg-black/40 text-white" : "border-zinc-900/10 bg-white/70 text-zinc-900"
+          className={`absolute left-0 right-0 top-full z-20 mt-2 max-h-[60dvh] overflow-y-auto rounded-md border font-mono text-sm backdrop-blur-md ${
+            isDark ? "border-white/20 bg-slate-900/95 text-white" : "border-zinc-900/10 bg-white/95 text-zinc-900"
           }`}
         >
           {results.map((result, index) => (
@@ -125,7 +131,7 @@ export default function SearchBar({ onSelect, isDark, locale }: Props) {
                 type="button"
                 onClick={() => selectResult(result)}
                 onMouseEnter={() => setActiveIndex(index)}
-                className={`block w-full px-3 py-2 text-left ${
+                className={`block w-full px-3 py-3 text-left wrap-anywhere sm:py-2 ${
                   index === activeIndex
                     ? isDark
                       ? "bg-white/15"
@@ -144,8 +150,8 @@ export default function SearchBar({ onSelect, isDark, locale }: Props) {
       {open && results.length === 0 && query.trim().length >= 2 && (
         <div
           role="status"
-          className={`absolute left-0 right-0 top-full z-20 mt-2 rounded-md border px-3 py-2 font-mono text-sm opacity-70 backdrop-blur-md ${
-            isDark ? "border-white/20 bg-black/40 text-white" : "border-zinc-900/10 bg-white/70 text-zinc-900"
+          className={`absolute left-0 right-0 top-full z-20 mt-2 rounded-md border px-3 py-2 font-mono text-sm wrap-anywhere backdrop-blur-md ${
+            isDark ? "border-white/20 bg-slate-900/95 text-white" : "border-zinc-900/10 bg-white/95 text-zinc-900"
           }`}
         >
           {t(locale, "search.noResultsPrefix")} &ldquo;{query}&rdquo;

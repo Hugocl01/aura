@@ -21,7 +21,7 @@ export default function HourlyForecast({ hours, isDark, locale }: Props) {
       </h2>
       {/* Los márgenes negativos igualan el padding del contenedor para que la
           tira llegue de borde a borde en móvil. */}
-      <div className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+      <div className="scrollbar-subtle -mx-5 flex gap-2 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
         {hours.map((hour, index) => {
           const isNewDay =
             index > 0 && new Date(hour.time).getDate() !== new Date(hours[index - 1].time).getDate();

@@ -32,7 +32,7 @@ export default function PrecipitationChart({ hours, isDark, locale }: Props) {
       {maxProbability === 0 ? (
         <p className="font-mono text-[11px] uppercase tracking-widest opacity-40">{t(locale, "precip.none")}</p>
       ) : (
-        <div className="scrollbar-none -mx-5 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+        <div className="scrollbar-subtle -mx-5 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
           <div className="flex min-w-min gap-2">
             {hours.map((hour, index) => {
               const probability = hour.precipitationProbability;
